@@ -14,11 +14,12 @@ Humans own the decisions, module interfaces and final QA. Agents own the impleme
 | Typo, one-line fix, obvious bug | Just do it: phase 4, no PRD or issue file |
 | Small, clear change in one session | Short grill, then phase 4 |
 | New feature, vague idea, big refactor | Phase 1 |
-| `issues/prd.md` exists, no issue files | Phase 3 |
-| Open issue files exist | Phase 4 |
-| Code committed, not reviewed | Phase 5 |
+| `issues/prd.md` exists, no issue files in `issues/` or `issues/done/` | Phase 3 |
+| Any issue in `issues/done/` has `Status: needs-review`, or other committed code is unreviewed | Phase 5 |
+| Open issue files exist in `issues/` | Phase 4 |
+| Every issue is in `issues/done/` with `Status: reviewed` | Phase 6 |
 
-Say which phase you are starting in, in one line.
+If several rows match, use the first one. Say which phase you are starting in, in one line.
 
 ## Context rules (all phases)
 
@@ -74,7 +75,8 @@ Show the human the list (title, type, blockers, stories covered) and get approva
 ```md
 # NNN <Title>
 Type: AFK | HITL
-Blocked by: none | NNN-other.md
+Status: open | needs-review | reviewed
+Blocked by: none | NNN, NNN
 Stories: 1, 4
 ## What to build
 ## Acceptance criteria
@@ -82,7 +84,11 @@ Stories: 1, 4
 ## Notes
 ```
 
+New issues start as `Status: open`. List blockers by number, not path, because files move when they are done. A blocker is resolved once its file is in `issues/done/`.
+
 If the project already uses GitHub Issues or another tracker, use that instead, with the same fields.
+
+Stop here. Tell the human to clear the session and start phase 4.
 
 ## Phase 4: Implement (one issue per session)
 
@@ -97,8 +103,8 @@ If the project already uses GitHub Issues or another tracker, use that instead, 
    Do not write all the code and then add tests that merely confirm it.
 5. Run the project's own test, typecheck and lint commands. Fix failures. Never weaken, skip or delete a test to get green.
 6. If the repo has no working feedback loop, setting one up is the first task.
-7. Commit with: what was done, key decisions, files changed, notes for the next session. Follow the user's rules on committing and branches.
-8. Done: move the issue to `issues/done/`. Not done: add a progress note to the issue.
+7. Update the issue file. Done: set `Status: needs-review` and move it to `issues/done/`. Not done: add a progress note and leave it in `issues/`.
+8. Commit the code and the issue file together, so a fresh clone or worktree sees the same state. Include: what was done, key decisions, files changed, notes for the next session. Follow the user's rules on committing and branches.
 9. Stop. Do not start a second issue in the same session.
 
 If no unblocked AFK issue is left, output `<promise>NO MORE TASKS</promise>` and list what is waiting on a human.
@@ -125,7 +131,7 @@ Check:
 - Migrations, error paths, permissions and security.
 - Standards are followed, and no shallow modules were added.
 
-Report findings by severity with file and line. Fix or file each one as an issue.
+Report findings by severity with file and line. Fix or file each one as an issue. Then set the reviewed issue to `Status: reviewed` and commit that with any fixes.
 
 ## Phase 6: Human QA
 
